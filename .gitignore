@@ -1,0 +1,10 @@
+.venv/
+runs/
+data/
+*.zip
+*.pt
+videos/
+.superpowers/
+__pycache__/
+*.egg-info/
+.pytest_cache/
