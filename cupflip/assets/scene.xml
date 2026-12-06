@@ -1,0 +1,101 @@
+<mujoco model="cupflip">
+  <!-- Cảnh: bàn, cốc rỗng (đáy + 16 thành), kẹp hai ngón "bay" qua 5 khớp có actuator vị trí. -->
+  <compiler angle="radian"/>
+  <option timestep="0.002" integrator="implicitfast" gravity="0 0 -9.81" cone="elliptic" impratio="10"/>
+  <visual><global offwidth="640" offheight="640"/></visual>
+
+  <default>
+    <geom condim="3" friction="0.8 0.005 0.0001"/>
+    <default class="cup"><geom contype="1" conaffinity="1" solref="0.004 1"/></default>
+    <default class="pad">
+      <!-- Ma sát cao + condim 4 (ma sát xoay) để kẹp giữ chắc cốc -->
+      <geom type="box" size="0.015 0.005 0.03" friction="1.5 0.01 0.001" condim="4" solref="0.004 1" rgba="0.2 0.4 0.9 1"/>
+    </default>
+  </default>
+
+  <asset>
+    <texture name="grid" type="2d" builtin="checker" rgb1="0.35 0.38 0.4" rgb2="0.3 0.33 0.35" width="256" height="256"/>
+    <material name="table" texture="grid" texrepeat="8 8" reflectance="0.05"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0.3 0 1.2" dir="-0.2 0 -1" diffuse="0.8 0.8 0.8"/>
+    <camera name="cam_main" pos="0.45 0 0.45" xyaxes="0 1 0 -0.7071 0 0.7071" fovy="60"/>
+    <geom name="table" type="plane" size="1 1 0.1" material="table"/>
+
+    <!-- Cốc: gốc ở tâm hình học, +z cục bộ = từ đáy tới miệng. Cao 0.10, R ngoài 0.04, thành dày 0.004, tổng 0.2 kg -->
+    <body name="cup" pos="0 0 0.05">
+      <freejoint name="cup_free"/>
+      <site name="cup_center" pos="0 0 0" size="0.003" rgba="1 0 0 0.5"/>
+      <geom name="cup_bottom" type="cylinder" size="0.04 0.002" pos="0 0 -0.048" mass="0.04" rgba="0.1 0.1 0.1 1" class="cup"/>
+      <geom name="cup_wall_0" type="box" size="0.002 0.0085 0.048" pos="0.03800 0.00000 0.002" euler="0 0 0.000" mass="0.01" rgba="0.9 0.85 0.7 1" class="cup"/>
+      <geom name="cup_wall_1" type="box" size="0.002 0.0085 0.048" pos="0.03511 0.01454 0.002" euler="0 0 22.500" mass="0.01" rgba="0.9 0.85 0.7 1" class="cup"/>
+      <geom name="cup_wall_2" type="box" size="0.002 0.0085 0.048" pos="0.02687 0.02687 0.002" euler="0 0 45.000" mass="0.01" rgba="0.9 0.85 0.7 1" class="cup"/>
+      <geom name="cup_wall_3" type="box" size="0.002 0.0085 0.048" pos="0.01454 0.03511 0.002" euler="0 0 67.500" mass="0.01" rgba="0.9 0.85 0.7 1" class="cup"/>
+      <geom name="cup_wall_4" type="box" size="0.002 0.0085 0.048" pos="0.00000 0.03800 0.002" euler="0 0 90.000" mass="0.01" rgba="0.9 0.85 0.7 1" class="cup"/>
+      <geom name="cup_wall_5" type="box" size="0.002 0.0085 0.048" pos="-0.01454 0.03511 0.002" euler="0 0 112.500" mass="0.01" rgba="0.9 0.85 0.7 1" class="cup"/>
+      <geom name="cup_wall_6" type="box" size="0.002 0.0085 0.048" pos="-0.02687 0.02687 0.002" euler="0 0 135.000" mass="0.01" rgba="0.9 0.85 0.7 1" class="cup"/>
+      <geom name="cup_wall_7" type="box" size="0.002 0.0085 0.048" pos="-0.03511 0.01454 0.002" euler="0 0 157.500" mass="0.01" rgba="0.9 0.85 0.7 1" class="cup"/>
+      <geom name="cup_wall_8" type="box" size="0.002 0.0085 0.048" pos="-0.03800 0.00000 0.002" euler="0 0 180.000" mass="0.01" rgba="0.9 0.85 0.7 1" class="cup"/>
+      <geom name="cup_wall_9" type="box" size="0.002 0.0085 0.048" pos="-0.03511 -0.01454 0.002" euler="0 0 202.500" mass="0.01" rgba="0.9 0.85 0.7 1" class="cup"/>
+      <geom name="cup_wall_10" type="box" size="0.002 0.0085 0.048" pos="-0.02687 -0.02687 0.002" euler="0 0 225.000" mass="0.01" rgba="0.9 0.85 0.7 1" class="cup"/>
+      <geom name="cup_wall_11" type="box" size="0.002 0.0085 0.048" pos="-0.01454 -0.03511 0.002" euler="0 0 247.500" mass="0.01" rgba="0.9 0.85 0.7 1" class="cup"/>
+      <geom name="cup_wall_12" type="box" size="0.002 0.0085 0.048" pos="-0.00000 -0.03800 0.002" euler="0 0 270.000" mass="0.01" rgba="0.9 0.85 0.7 1" class="cup"/>
+      <geom name="cup_wall_13" type="box" size="0.002 0.0085 0.048" pos="0.01454 -0.03511 0.002" euler="0 0 292.500" mass="0.01" rgba="0.9 0.85 0.7 1" class="cup"/>
+      <geom name="cup_wall_14" type="box" size="0.002 0.0085 0.048" pos="0.02687 -0.02687 0.002" euler="0 0 315.000" mass="0.01" rgba="0.9 0.85 0.7 1" class="cup"/>
+      <geom name="cup_wall_15" type="box" size="0.002 0.0085 0.048" pos="0.03511 -0.01454 0.002" euler="0 0 337.500" mass="0.01" rgba="0.9 0.85 0.7 1" class="cup"/>
+    </body>
+
+    <!-- Kẹp: x,y,z trượt; yaw quanh z thế giới; pitch quanh trục y cục bộ (= trục đóng ngón), nên pitch lật cốc nằm thành đứng -->
+    <body name="b_x" gravcomp="1">
+      <inertial pos="0 0 0" mass="0.1" diaginertia="1e-3 1e-3 1e-3"/>
+      <joint name="gx" type="slide" axis="1 0 0" range="-0.3 0.3" damping="2"/>
+      <body name="b_y" gravcomp="1">
+        <inertial pos="0 0 0" mass="0.1" diaginertia="1e-3 1e-3 1e-3"/>
+        <joint name="gy" type="slide" axis="0 1 0" range="-0.3 0.3" damping="2"/>
+        <body name="b_z" gravcomp="1">
+          <inertial pos="0 0 0" mass="0.1" diaginertia="1e-3 1e-3 1e-3"/>
+          <joint name="gz" type="slide" axis="0 0 1" range="0 0.5" damping="2"/>
+          <body name="b_yaw" gravcomp="1">
+            <inertial pos="0 0 0" mass="0.1" diaginertia="1e-3 1e-3 1e-3"/>
+            <joint name="gyaw" type="hinge" axis="0 0 1" range="-3.1416 3.1416" damping="0.05" armature="0.005"/>
+            <body name="hand" gravcomp="1">
+              <inertial pos="0 0 0.03" mass="0.2" diaginertia="2e-3 2e-3 2e-3"/>
+              <joint name="gpitch" type="hinge" axis="0 1 0" range="-3.1416 3.1416" damping="0.05" armature="0.005"/>
+              <site name="grip_center" pos="0 0 0" size="0.004" rgba="0 1 0 0.6"/>
+              <geom name="palm" type="box" size="0.02 0.065 0.01" pos="0 0 0.04" contype="0" conaffinity="0" rgba="0.5 0.5 0.55 1"/>
+              <body name="finger_l_body" pos="0 0 0" gravcomp="1">
+                <inertial pos="0 0.005 0" mass="0.05" diaginertia="1e-5 1e-5 1e-5"/>
+                <joint name="finger_l" type="slide" axis="0 1 0" range="0 0.05" damping="1"/>
+                <geom name="finger_l_pad" class="pad" pos="0 0.005 0"/>
+              </body>
+              <body name="finger_r_body" pos="0 0 0" gravcomp="1">
+                <inertial pos="0 -0.005 0" mass="0.05" diaginertia="1e-5 1e-5 1e-5"/>
+                <joint name="finger_r" type="slide" axis="0 -1 0" range="0 0.05" damping="1"/>
+                <geom name="finger_r_pad" class="pad" pos="0 -0.005 0"/>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <!-- Hai ngón luôn đối xứng -->
+  <equality>
+    <joint joint1="finger_r" joint2="finger_l" polycoef="0 1 0 0 0" solref="0.004 1"/>
+  </equality>
+
+  <actuator>
+    <position name="a_x" joint="gx" kp="800" kv="80" ctrlrange="-0.3 0.3"/>
+    <position name="a_y" joint="gy" kp="800" kv="80" ctrlrange="-0.3 0.3"/>
+    <position name="a_z" joint="gz" kp="800" kv="80" ctrlrange="0 0.5"/>
+    <position name="a_yaw" joint="gyaw" kp="30" kv="3" ctrlrange="-3.1416 3.1416"/>
+    <position name="a_pitch" joint="gpitch" kp="30" kv="3" ctrlrange="-3.1416 3.1416"/>
+    <position name="a_finger" joint="finger_l" kp="600" kv="10" ctrlrange="0 0.05" forcerange="-15 15"/>
+  </actuator>
+
+  <keyframe>
+    <key name="home" qpos="0 0 0.05 1 0 0 0  -0.25 0 0.4 0 0 0.05 0.05" ctrl="-0.25 0 0.4 0 0 0.05"/>
+  </keyframe>
+</mujoco>
