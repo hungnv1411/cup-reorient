@@ -7,6 +7,8 @@ import numpy as np
 from stable_baselines3 import SAC
 
 from cupflip.env import CupFlipEnv
+from cupflip.vision.model import load_predictor
+from cupflip.vision.wrapper import VisionObsWrapper
 
 
 def main():
@@ -18,12 +20,15 @@ def main():
     ap.add_argument("--fixed-lying-yaw", type=float)
     ap.add_argument("--viewer", action="store_true")
     ap.add_argument("--video")
+    ap.add_argument("--vision", help="CNN .pt: thay tư thế cốc thật bằng dự đoán từ camera")
     a = ap.parse_args()
     model = SAC.load(a.model, device="cpu")
     res, frames = {}, []
     for pose in a.poses:
         env = CupFlipEnv(poses=(pose,), xy_range=a.xy_range, fixed_lying_yaw=a.fixed_lying_yaw,
                          render_mode="human" if a.viewer else None)
+        if a.vision:
+            env = VisionObsWrapper(env, load_predictor(a.vision))
         wins = 0
         for ep in range(a.episodes):
             o, _ = env.reset(seed=ep)

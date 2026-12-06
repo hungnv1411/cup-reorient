@@ -28,9 +28,13 @@ class InHandCurriculum(BaseCallback):
         return True
 
 
-def make_env(poses, kw, p0):
+def make_env(poses, kw, p0, vision=None):
     def f():
         # obs_noise ~ sai số mạng thị giác (5°, 5 mm) để chính sách bậc 2 chịu được dự đoán từ camera ở bậc 4
+        if vision:  # tinh chỉnh với đầu vào từ camera thật (không thêm nhiễu giả)
+            from cupflip.vision.model import load_predictor
+            from cupflip.vision.wrapper import VisionObsWrapper
+            return Monitor(VisionObsWrapper(CupFlipEnv(poses=poses, p_in_hand=p0, **kw), load_predictor(vision)))
         return Monitor(CupFlipEnv(poses=poses, p_in_hand=p0, obs_noise=(radians(5), 0.005), **kw))
     return f
 
@@ -44,12 +48,13 @@ def main():
     ap.add_argument("--init")
     ap.add_argument("--fixed-lying-yaw", type=float)
     ap.add_argument("--xy-range", type=float, default=0.10)
+    ap.add_argument("--vision", help="CNN .pt để tinh chỉnh với quan sát từ camera")
     ap.add_argument("--learning-starts", type=int, default=5000)
     ap.add_argument("--gradient-steps", type=int, default=1)
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     kw = dict(xy_range=a.xy_range, fixed_lying_yaw=a.fixed_lying_yaw)
-    fns = [make_env(STAGE_POSES[a.stage], kw, 0.5) for _ in range(a.n_envs)]
+    fns = [make_env(STAGE_POSES[a.stage], kw, 0.5, a.vision) for _ in range(a.n_envs)]
     env = (SubprocVecEnv if a.n_envs > 1 else DummyVecEnv)(fns)
     # gamma 0.98: tập ngắn (200 bước), cần nhìn xa vừa phải; mặc định SAC còn lại theo SB3
     hp = dict(learning_rate=3e-4, buffer_size=1_000_000, batch_size=256, learning_starts=a.learning_starts,
