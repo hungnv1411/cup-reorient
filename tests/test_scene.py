@@ -47,9 +47,9 @@ def test_cup_rests_upright_lying_inverted():
     m, d = load()
     s = np.sqrt(0.5)
     cases = {
-        "upright": ([0, 0, 0.0505, 1, 0, 0, 0], 0.05),
-        "inverted": ([0, 0, 0.0505, 0, 1, 0, 0], 0.05),
-        "lying": ([0, 0, 0.0405, s, 0, s, 0], 0.04),
+        "upright": ([0, 0, 0.052, 1, 0, 0, 0], 0.05),
+        "inverted": ([0, 0, 0.052, 0, 1, 0, 0], 0.05),
+        "lying": ([0, 0, 0.045, s, 0, s, 0], 0.04),
     }
     for name, (q, zc) in cases.items():
         place(m, d, q)
@@ -93,3 +93,17 @@ def test_squeeze_holds_cup():
     assert np.isfinite(d.qpos).all()
     assert d.qpos[a + 2] > 0.12
     assert peak < 0.5
+
+
+def test_sampled_poses_stay_put():
+    """Tư thế từ poses.py đã ở đúng độ cao nghỉ: cốc không dịch lên/xuống khi thả (bắt lỗi thành cốc xoay sai)."""
+    from cupflip.poses import sample_cup_qpos
+    m, d = load()
+    rng = np.random.default_rng(0)
+    for pose in ("upright", "lying", "inverted"):
+        for _ in range(5):
+            q = sample_cup_qpos(pose, rng)
+            place(m, d, q)
+            for _ in range(500):
+                mujoco.mj_step(m, d)
+            assert abs(d.qpos[2] - q[2]) < 0.001, pose
