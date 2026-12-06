@@ -49,3 +49,14 @@ def test_train_and_eval_smoke(tmp_path):
     r = run("scripts/eval_policy.py", str(out / "final.zip"), "--episodes", "3", "--poses", "lying")
     res = json.loads(r.stdout.strip().splitlines()[-1])
     assert {"lying", "overall"} <= res.keys()
+
+
+def test_eval_vision_video_smoke(tmp_path):
+    """--vision cùng --video: render_camera phải gọi qua env.unwrapped (wrapper không chuyển tiếp thuộc tính)."""
+    from cupflip.vision.model import CupPoseCNN
+    out = tmp_path / "s1"
+    run("scripts/train_policy.py", "--stage", "1", "--steps", "600", "--n-envs", "1", "--out", str(out), "--learning-starts", "300")
+    torch.save(CupPoseCNN().state_dict(), tmp_path / "c.pt")
+    run("scripts/eval_policy.py", str(out / "final.zip"), "--episodes", "1", "--poses", "lying",
+        "--vision", str(tmp_path / "c.pt"), "--video", str(tmp_path / "v.mp4"))
+    assert (tmp_path / "v.mp4").exists()

@@ -59,15 +59,23 @@ class CupFlipEnv(gym.Env):
 
     # ---------- helpers ----------
     def _contacts(self):
-        l = r = False
+        """(chạm trái, chạm phải, đối diện?). Đối diện: pháp tuyến ngón→cốc của hai ngón ngược chiều (gắp thật)."""
+        n = {self._pad_l: np.zeros(3), self._pad_r: np.zeros(3)}
+        hit = {self._pad_l: False, self._pad_r: False}
         for c in self.data.contact[:self.data.ncon]:
             a, b = c.geom1, c.geom2
+            sign = 1.0  # frame[:3] hướng từ geom1 tới geom2
             if a in self._cup_geoms:
-                a, b = b, a
-            if b in self._cup_geoms:
-                l |= a == self._pad_l
-                r |= a == self._pad_r
-        return l, r
+                a, b, sign = b, a, -1.0
+            if b in self._cup_geoms and a in n:
+                hit[a] = True
+                n[a] += sign * c.frame[:3]
+        l, r = hit[self._pad_l], hit[self._pad_r]
+        opposed = False
+        if l and r:
+            nl, nr = n[self._pad_l], n[self._pad_r]
+            opposed = float(nl @ nr) < -0.5 * np.linalg.norm(nl) * np.linalg.norm(nr)
+        return l, r, opposed
 
     def _set_gripper(self, pos, yaw, pitch, opening):
         for k, v in zip(("gx", "gy", "gz", "gyaw", "gpitch"), (*pos, yaw, pitch)):
@@ -93,10 +101,11 @@ class CupFlipEnv(gym.Env):
         ax = cup_axis(q[3:])
         # điểm thấp nhất của cốc (trụ cao CUP_H, bán kính CUP_R) so với bàn
         bottom = q[2] - (CUP_H / 2 * abs(ax[2]) + CUP_R * np.sqrt(max(0.0, 1 - ax[2] ** 2)))
-        cl, cr = self._contacts()
+        cl, cr, opp = self._contacts()
         return StepState(grip_pos=d.site_xpos[self._grip_site].copy(), cup_pos=q[:3].copy(), cup_axis=ax,
                          cup_speed=float(np.linalg.norm(d.qvel[self._cup_v:self._cup_v + 3])),
-                         contact_l=cl, contact_r=cr, cup_bottom_z=float(bottom), start_pose=self.start_pose)
+                         contact_l=cl, contact_r=cr, cup_bottom_z=float(bottom), start_pose=self.start_pose,
+                         is_last=self.steps >= self.max_steps, opposed=opp)
 
     def _obs(self, s: StepState):
         d = self.data
@@ -112,7 +121,7 @@ class CupFlipEnv(gym.Env):
                               [float(s.contact_l), float(s.contact_r)]])
         # priv: chỉ critic thấy (vận tốc cốc không có trong obs vì camera không đo được)
         priv = np.concatenate([d.qpos[self._cup_q + 3:self._cup_q + 7], d.qvel[self._cup_v:self._cup_v + 6],
-                               [float(self.progress.lifted_once), float(s.contact_l and s.contact_r)]])
+                               [float(self.progress.lifted_once), float(s.contact_l and s.contact_r and s.opposed)]])
         f = lambda x: np.nan_to_num(np.asarray(x, np.float32), nan=0.0, posinf=1e6, neginf=-1e6)  # noqa: E731
         return dict(obs=f(obs), priv=f(priv))
 
@@ -147,7 +156,7 @@ class CupFlipEnv(gym.Env):
         self.target[5] = 0.0
         for _ in range(40):  # đóng ngón tới khi cả hai chạm
             self._run(10)
-            if all(self._contacts()):
+            if all(self._contacts()[:2]):
                 break
         self._run(50)  # ổn định
         if rng.random() < 0.5:  # nâng 0.05 m

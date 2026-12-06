@@ -35,7 +35,7 @@ def main():
             done, rec = False, bool(a.video) and ep < 3
             while not done:
                 if rec:
-                    frames.append(env.render_camera(480))
+                    frames.append(env.unwrapped.render_camera(480))
                 act, _ = model.predict(o, deterministic=True)
                 o, _, term, trunc, info = env.step(act)
                 done = term or trunc
